@@ -2,7 +2,7 @@ package com.sistema.interno.gestao.fila.hospitalar.model;
 
 import jakarta.persistence.*;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "paciente")
@@ -21,7 +21,10 @@ public class PacienteDTO {
     private String cpfPaciente;
 
     @Column(name = "data_nascimento_paciente", nullable = false)
-    private LocalDateTime dataNascimentoPaciente;
+    private LocalDate dataNascimentoPaciente;
+
+    @Column(name = "disponibilidade_paciente", nullable = false)
+    private String disponibilidadePaciente = "disponível para triagem";
 
     public Integer getIdPaciente() {
         return idPaciente;
@@ -47,12 +50,20 @@ public class PacienteDTO {
         this.cpfPaciente = cpfPaciente;
     }
 
-    public LocalDateTime getDataNascimentoPaciente() {
+    public LocalDate getDataNascimentoPaciente() {
         return dataNascimentoPaciente;
     }
 
-    public void setDataNascimentoPaciente(LocalDateTime dataNascimentoPaciente) {
+    public void setDataNascimentoPaciente(LocalDate dataNascimentoPaciente) {
         this.dataNascimentoPaciente = dataNascimentoPaciente;
+    }
+
+    public String getDisponibilidadePaciente() {
+        return disponibilidadePaciente;
+    }
+
+    public void setDisponibilidadePaciente(String disponibilidadePaciente) {
+        this.disponibilidadePaciente = disponibilidadePaciente;
     }
 
 }

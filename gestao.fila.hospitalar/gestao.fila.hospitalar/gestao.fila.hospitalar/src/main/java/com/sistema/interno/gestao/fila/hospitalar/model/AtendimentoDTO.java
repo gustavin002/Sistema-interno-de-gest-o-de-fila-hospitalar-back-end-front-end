@@ -14,19 +14,19 @@ public class AtendimentoDTO {
     @Column(name = "id_atendimento")
     private Integer idAtendimento;
 
-    @Column(name = "horario_triagem_atendimento", nullable = false)
-    private LocalDateTime horarioTriagemAtendimento;
+    @Column(name = "horario_chegada_atendimento", nullable = false)
+    private LocalDateTime horarioChegadaAtendimento;
 
-    @Column(name = "sintomas_atendimento", nullable = false)
+    @Column(name = "sintomas_atendimento")
     private String sintomasAtendimento;
 
     @Column(name = "etapas_atendimento", nullable = false)
     private String etapasAtendimento;
 
-    @Column(name = "gravidade_atendimento", nullable = false)
+    @Column(name = "gravidade_atendimento")
     private String gravidadeAtendimento;
 
-    @Column(name = "horario_atendimento", nullable = false)
+    @Column(name = "horario_atendimento")
     private LocalDateTime horarioAtendimento;
 
     @ManyToOne
@@ -34,7 +34,7 @@ public class AtendimentoDTO {
     private PacienteDTO paciente;
 
     @ManyToOne
-    @JoinColumn(name = "id_medico", nullable = false)
+    @JoinColumn(name = "id_medico")
     private MedicoDTO medico;
 
     public Integer getIdAtendimento() {
@@ -45,12 +45,12 @@ public class AtendimentoDTO {
         this.idAtendimento = idAtendimento;
     }
 
-    public LocalDateTime getHorarioTriagemAtendimento() {
-        return horarioTriagemAtendimento;
+    public LocalDateTime getHorarioChegadaAtendimento() {
+        return horarioChegadaAtendimento;
     }
 
-    public void setHorarioTriagemAtendimento(LocalDateTime horarioTriagemAtendimento) {
-        this.horarioTriagemAtendimento = horarioTriagemAtendimento;
+    public void setHorarioChegadaAtendimento(LocalDateTime horarioChegadaAtendimento) {
+        this.horarioChegadaAtendimento = horarioChegadaAtendimento;
     }
 
     public String getSintomasAtendimento() {

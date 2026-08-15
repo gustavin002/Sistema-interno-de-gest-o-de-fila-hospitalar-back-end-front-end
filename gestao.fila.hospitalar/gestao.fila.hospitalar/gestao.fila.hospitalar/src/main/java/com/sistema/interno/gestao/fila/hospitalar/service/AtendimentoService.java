@@ -4,10 +4,9 @@ import com.sistema.interno.gestao.fila.hospitalar.model.AtendimentoDTO;
 import com.sistema.interno.gestao.fila.hospitalar.model.PacienteDTO;
 import com.sistema.interno.gestao.fila.hospitalar.repository.AtendimentoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -15,35 +14,59 @@ public class AtendimentoService {
 
     @Autowired
     private AtendimentoRepository atendimentoRepository;
-    public List<AtendimentoDTO> listarAtendimentos(){
-        return atendimentoRepository.findAll();
+
+    @Autowired
+    private PacienteService pacienteService;
+
+    public List<AtendimentoDTO> listarAtendimentosAtivos() {
+        return atendimentoRepository.findByEtapasAtendimentoNot("Finalizado");
     }
 
-    public AtendimentoDTO cadastrarAtendimento(AtendimentoDTO atendimento){
-        return atendimentoRepository.save(atendimento);
+    public List<AtendimentoDTO> listarFilaTriagem() {
+        return atendimentoRepository.findByEtapasAtendimento("Aguardando Triagem");
     }
 
-    public AtendimentoDTO atualizarEtapasAtendimento(AtendimentoDTO atendimento, String novaEtapaAtendimento){
+    public void registrarChegada(Integer idPaciente) {
+        PacienteDTO paciente = pacienteService.buscarPacientePorId(idPaciente);
 
-        if(!novaEtapaAtendimento.equalsIgnoreCase("aguardando triagem") && !novaEtapaAtendimento.equalsIgnoreCase("aguardando médico") && !novaEtapaAtendimento.equalsIgnoreCase("finalizado")){
-            throw new ResponseStatusException(HttpStatusCode.valueOf(400), "Erro! etapa de atendimento inválida");
-        }
+        paciente.setDisponibilidadePaciente("indisponível para triagem");
+        pacienteService.salvarPaciente(paciente);
 
-        atendimento.setEtapasAtendimento(novaEtapaAtendimento);
-        return atendimentoRepository.save(atendimento);
+        AtendimentoDTO atendimento = new AtendimentoDTO();
+        atendimento.setPaciente(paciente);
+        atendimento.setHorarioChegadaAtendimento(LocalDateTime.now());
+        atendimento.setEtapasAtendimento("Aguardando Triagem");
 
+        atendimentoRepository.save(atendimento);
     }
 
-    public AtendimentoDTO deletarAtendimento(Integer idAtendimento) {
+    public void realizarTriagem(Integer idAtendimento, String sintomas, String gravidade) {
         AtendimentoDTO atendimento = atendimentoRepository.findByIdAtendimento(idAtendimento);
+        atendimento.setSintomasAtendimento(sintomas);
+        atendimento.setGravidadeAtendimento(gravidade);
+        atendimento.setHorarioAtendimento(LocalDateTime.now());
+        atendimento.setEtapasAtendimento("Aguardando Médico");
 
-        if (atendimento == null) {
-            throw new ResponseStatusException(HttpStatusCode.valueOf(400), "Erro! Atendimento não encontrado com o id fornecido");
+        atendimentoRepository.save(atendimento);
+    }
+
+    public AtendimentoDTO chamarProximoPaciente() {
+        List<AtendimentoDTO> fila = atendimentoRepository.buscarFilaPorPrioridadeManchester();
+        if (fila != null && !fila.isEmpty()) {
+            return fila.get(0);
         }
+        return null;
+    }
 
-        atendimentoRepository.deleteById(idAtendimento);
+    public void finalizarAtendimento(Integer idAtendimento) {
+        AtendimentoDTO atendimento = atendimentoRepository.findByIdAtendimento(idAtendimento);
+        atendimento.setEtapasAtendimento("Finalizado");
 
-        return atendimento;
+        PacienteDTO paciente = atendimento.getPaciente();
+        paciente.setDisponibilidadePaciente("disponível para triagem");
+        pacienteService.salvarPaciente(paciente);
+
+        atendimentoRepository.save(atendimento);
     }
 
 }
