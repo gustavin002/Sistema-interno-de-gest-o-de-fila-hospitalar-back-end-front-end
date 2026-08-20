@@ -2,7 +2,7 @@ package com.sistema.interno.gestao.fila.hospitalar.repository;
 
 import com.sistema.interno.gestao.fila.hospitalar.model.AtendimentoDTO;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query; // IMPORT FALTANTE ADICIONADO AQUI
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
