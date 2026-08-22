@@ -16,7 +16,10 @@ public class AtendimentoDTO {
 
     @Column(name = "horario_chegada_atendimento", nullable = false)
     private LocalDateTime horarioChegadaAtendimento;
-
+    
+    @Column(name = "horario_atendimento")
+    private LocalDateTime horarioAtendimento;
+    
     @Column(name = "sintomas_atendimento")
     private String sintomasAtendimento;
 
@@ -26,8 +29,8 @@ public class AtendimentoDTO {
     @Column(name = "gravidade_atendimento")
     private String gravidadeAtendimento;
 
-    @Column(name = "horario_atendimento")
-    private LocalDateTime horarioAtendimento;
+    @Column(name = "conduta_medica")
+    private String condutaMedica;    
 
     @ManyToOne
     @JoinColumn(name = "id_paciente", nullable = false)
@@ -51,6 +54,14 @@ public class AtendimentoDTO {
 
     public void setHorarioChegadaAtendimento(LocalDateTime horarioChegadaAtendimento) {
         this.horarioChegadaAtendimento = horarioChegadaAtendimento;
+    }
+    
+    public LocalDateTime getHorarioAtendimento() {
+        return horarioAtendimento;
+    }
+
+    public void setHorarioAtendimento(LocalDateTime horarioAtendimento) {
+        this.horarioAtendimento = horarioAtendimento;
     }
 
     public String getSintomasAtendimento() {
@@ -77,13 +88,14 @@ public class AtendimentoDTO {
         this.gravidadeAtendimento = gravidadeAtendimento;
     }
 
-    public LocalDateTime getHorarioAtendimento() {
-        return horarioAtendimento;
+    public String getCondutaMedica() {
+        return condutaMedica;
     }
 
-    public void setHorarioAtendimento(LocalDateTime horarioAtendimento) {
-        this.horarioAtendimento = horarioAtendimento;
+    public void setCondutaMedica(String condutaMedica) {
+        this.condutaMedica = condutaMedica;
     }
+
     public PacienteDTO getPaciente() {
         return paciente;
     }

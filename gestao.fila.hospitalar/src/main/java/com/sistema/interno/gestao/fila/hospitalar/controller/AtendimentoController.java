@@ -3,6 +3,7 @@ package com.sistema.interno.gestao.fila.hospitalar.controller;
 import com.sistema.interno.gestao.fila.hospitalar.model.AtendimentoDTO;
 import com.sistema.interno.gestao.fila.hospitalar.model.PacienteDTO;
 import com.sistema.interno.gestao.fila.hospitalar.service.AtendimentoService;
+import com.sistema.interno.gestao.fila.hospitalar.service.MedicoService;
 import com.sistema.interno.gestao.fila.hospitalar.service.PacienteService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -10,6 +11,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class AtendimentoController {
@@ -19,6 +22,8 @@ public class AtendimentoController {
 
     @Autowired
     private PacienteService pacienteService;
+    
+    @Autowired MedicoService medicoService;
 
     @GetMapping("/")
     public String painelSupervisao(Model model){
@@ -33,8 +38,13 @@ public class AtendimentoController {
     }
 
     @PostMapping("/recepcao/novo/paciente")
-    public String cadastrarPaciente(PacienteDTO paciente) {
-        pacienteService.salvarPaciente(paciente);
+    public String cadastrarPaciente(PacienteDTO paciente, RedirectAttributes redirectAttributes) {
+        try {
+            pacienteService.salvarPaciente(paciente);
+        } catch (ResponseStatusException e) {
+            redirectAttributes.addFlashAttribute("erroCadastro", e.getReason());
+            return "redirect:/recepcao";
+        }
         return "redirect:/recepcao";
     }
 
@@ -60,13 +70,14 @@ public class AtendimentoController {
     public String telaMedico(Model model) {
         AtendimentoDTO proximo = atendimentoService.chamarProximoPaciente();
         model.addAttribute("pacienteAtual", proximo);
+        model.addAttribute("medicos", medicoService.listarMedicos());
         return "medico";
     }
 
     @PostMapping("/medico/finalizar")
-    public String finalizarAtendimento(@RequestParam Integer idAtendimento) {
-        atendimentoService.finalizarAtendimento(idAtendimento);
+    public String finalizarAtendimento(@RequestParam Integer idAtendimento, @RequestParam String conduta, @RequestParam Integer idMedico) {
+        atendimentoService.finalizarAtendimento(idAtendimento, conduta, idMedico);
         return "redirect:/medico";
     }
-
+    
 }

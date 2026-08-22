@@ -10,20 +10,22 @@ import java.util.List;
 @Repository
 public interface AtendimentoRepository extends JpaRepository<AtendimentoDTO, Integer> {
 
-    AtendimentoDTO findByIdAtendimento (Integer idAtendimento);
+    AtendimentoDTO findByIdAtendimento(Integer idAtendimento);
 
     List<AtendimentoDTO> findByEtapasAtendimento(String etapasAtendimento);
-
+    
     List<AtendimentoDTO> findByEtapasAtendimentoNot(String etapasAtendimento);
 
-    @Query("SELECT a FROM AtendimentoDTO a WHERE a.etapasAtendimento = 'Aguardando Médico' " +
-            "ORDER BY CASE a.gravidadeAtendimento " +
+    @Query(value = "SELECT * FROM atendimento a " +
+            "WHERE a.etapas_atendimento = 'Aguardando Médico' " +
+            "ORDER BY CASE a.gravidade_atendimento " +
             "WHEN 'Vermelho' THEN 1 " +
             "WHEN 'Laranja' THEN 2 " +
             "WHEN 'Amarelo' THEN 3 " +
             "WHEN 'Verde' THEN 4 " +
             "WHEN 'Azul' THEN 5 ELSE 6 END ASC, " +
-            "a.horarioAtendimento ASC")
-    List<AtendimentoDTO> buscarFilaPorPrioridadeManchester();
-
+            "a.horario_chegada_atendimento ASC " +
+            "LIMIT 1", nativeQuery = true)
+    AtendimentoDTO buscarProximoPacienteFila();
+    
 }

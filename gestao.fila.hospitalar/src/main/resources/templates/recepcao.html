@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -29,10 +29,13 @@
                     <h5 class="card-title mb-0">1. Cadastrar Novo Paciente</h5>
                 </div>
                 <div class="card-body">
+
+                    <div th:if="${erroCadastro}" class="alert alert-danger" th:text="${erroCadastro}"></div>
+
                     <form action="/recepcao/novo/paciente" method="post">
                         <div class="mb-3">
                             <label class="form-label">Nome Completo</label>
-                            <input type="text" name="nomePaciente" class="form-control" placeholder="Digite o nome..." required>
+                            <input type="text" id="nomeInput" name="nomePaciente" class="form-control" placeholder="Digite o nome..." required>
                         </div>
 
                         <div class="mb-3">
@@ -64,7 +67,7 @@
                                 <option value="">Selecione o paciente</option>
                                 <option th:each="paciente : ${pacientes}"
                                         th:value="${paciente.idPaciente}"
-                                        th:text="${paciente.nomePaciente}">
+                                        th:text="${paciente.nomePaciente + ' - CPF: ' + paciente.cpfPaciente}">
                                 </option>
                             </select>
                         </div>
@@ -85,6 +88,12 @@
     dataInput.setAttribute('max', `${ano}-${mes}-${dia}`);
 
 
+    const nomeInput = document.getElementById('nomeInput');
+    nomeInput.addEventListener('input', function (e) {
+        e.target.value = e.target.value.replace(/[^a-zA-ZÀ-ÿ\s]/g, '');
+    });
+
+
     const cpfInput = document.getElementById('cpfInput');
     const btnSalvar = document.getElementById('btnSalvar');
 
@@ -98,7 +107,6 @@
         let apenasNumeros = e.target.value.replace(/\D/g, "").substring(0, 11);
         let valorComMascara = apenasNumeros;
 
-        // Aplica a máscara visual
         if (apenasNumeros.length > 9) {
             valorComMascara = apenasNumeros.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, "$1.$2.$3-$4");
         } else if (apenasNumeros.length > 6) {

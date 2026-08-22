@@ -11,5 +11,6 @@ public interface PacienteRepository extends JpaRepository<PacienteDTO, Integer> 
 
     PacienteDTO findByIdPaciente (Integer idPaciente);
     List<PacienteDTO> findByDisponibilidadePaciente(String disponibilidade);
+    boolean existsByCpfPaciente(String cpfPaciente);
 
 }

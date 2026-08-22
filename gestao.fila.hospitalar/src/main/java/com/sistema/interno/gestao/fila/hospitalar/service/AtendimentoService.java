@@ -1,6 +1,7 @@
 package com.sistema.interno.gestao.fila.hospitalar.service;
 
 import com.sistema.interno.gestao.fila.hospitalar.model.AtendimentoDTO;
+import com.sistema.interno.gestao.fila.hospitalar.model.MedicoDTO;
 import com.sistema.interno.gestao.fila.hospitalar.model.PacienteDTO;
 import com.sistema.interno.gestao.fila.hospitalar.repository.AtendimentoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,9 @@ public class AtendimentoService {
 
     @Autowired
     private PacienteService pacienteService;
+    
+    @Autowired 
+    private MedicoService medicoService;
 
     public List<AtendimentoDTO> listarAtendimentosAtivos() {
         return atendimentoRepository.findByEtapasAtendimentoNot("Finalizado");
@@ -29,7 +33,7 @@ public class AtendimentoService {
     public void registrarChegada(Integer idPaciente) {
         PacienteDTO paciente = pacienteService.buscarPacientePorId(idPaciente);
 
-        paciente.setDisponibilidadePaciente("indisponível para triagem");
+        paciente.setDisponibilidadePaciente("Indisponível para Triagem");
         pacienteService.salvarPaciente(paciente);
 
         AtendimentoDTO atendimento = new AtendimentoDTO();
@@ -51,19 +55,24 @@ public class AtendimentoService {
     }
 
     public AtendimentoDTO chamarProximoPaciente() {
-        List<AtendimentoDTO> fila = atendimentoRepository.buscarFilaPorPrioridadeManchester();
-        if (fila != null && !fila.isEmpty()) {
-            return fila.get(0);
+        AtendimentoDTO proximoPaciente = atendimentoRepository.buscarProximoPacienteFila();
+        if (proximoPaciente != null) {
+            return proximoPaciente;
+        } else {
+            return null;
         }
-        return null;
     }
 
-    public void finalizarAtendimento(Integer idAtendimento) {
+    public void finalizarAtendimento(Integer idAtendimento, String conduta, Integer idMedico) {
         AtendimentoDTO atendimento = atendimentoRepository.findByIdAtendimento(idAtendimento);
+
+        MedicoDTO medico = medicoService.buscarMedicoPorId(idMedico);
+        atendimento.setMedico(medico);
+        atendimento.setCondutaMedica(conduta);
         atendimento.setEtapasAtendimento("Finalizado");
 
         PacienteDTO paciente = atendimento.getPaciente();
-        paciente.setDisponibilidadePaciente("disponível para triagem");
+        paciente.setDisponibilidadePaciente("Disponível para Triagem");
         pacienteService.salvarPaciente(paciente);
 
         atendimentoRepository.save(atendimento);
