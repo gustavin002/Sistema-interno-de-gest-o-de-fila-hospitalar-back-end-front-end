@@ -1,6 +1,5 @@
 package com.sistema.interno.gestao.fila.hospitalar.service;
 
-import com.sistema.interno.gestao.fila.hospitalar.model.AtendimentoDTO;
 import com.sistema.interno.gestao.fila.hospitalar.model.MedicoDTO;
 import com.sistema.interno.gestao.fila.hospitalar.repository.MedicoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
